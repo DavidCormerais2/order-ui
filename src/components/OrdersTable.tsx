@@ -1,12 +1,18 @@
-import { getOrders } from '../services/OrdersService';
+import { searchOrders } from '../services/OrdersService';
 import { useQuery } from '@tanstack/react-query';
 import type { OrderStatus } from '../types/order';
 import { FormattedDate, FormattedMessage, FormattedNumber } from 'react-intl';
 import { useNavigate } from 'react-router';
 import { Button, Card, CardGroup, Table } from 'react-bootstrap';
+import { OrderSearchForm } from '../forms/OrderSearchForm';
+import { useState } from 'react';
 
 export function OrdersTable() {
-  const orders = useQuery({ queryKey: ['orders'], queryFn: getOrders });
+  const [searchForm, setSearchForm] = useState({});
+  const orders = useQuery({
+    queryKey: [`orders${JSON.stringify(searchForm)}`],
+    queryFn: () => searchOrders(searchForm),
+  });
   const orderStatuses: OrderStatus[] = ['PENDING', 'CONFIRMED', 'CANCELLED'];
   const cardColors = ['warning', 'success', 'danger'];
 
@@ -18,6 +24,7 @@ export function OrdersTable() {
         <>Pas de commandes</>
       ) : (
         <>
+          <OrderSearchForm onSearch={setSearchForm} />
           <CardGroup className="mt-4">
             <Card bg="primary" style={{ width: '25rem' }}>
               <Card.Body>
